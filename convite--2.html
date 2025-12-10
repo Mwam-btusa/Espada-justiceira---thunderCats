@@ -1,0 +1,385 @@
+//thuder
+
+    
+
+    <!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Invocação Bitusa - Thundercats</title>
+    <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blade-color: #e0e0e0;
+            --hilt-color: #333;
+            --eye-red: #ff0000;
+            --energy-glow: #ff3300;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent; /* Remove flash azul no toque mobile */
+        }
+
+        body {
+            background-color: #000;
+            margin: 0;
+            height: 100vh; /* Altura total da tela */
+            height: 100dvh; /* Altura dinâmica para celulares modernos */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Russo One', sans-serif;
+            overflow: hidden;
+            color: white;
+            user-select: none; /* Impede seleção de texto ao tocar */
+            touch-action: manipulation; /* Melhora resposta ao toque */
+        }
+
+        /* Fundo Cósmico Animado */
+        .cosmos {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle at center, #1a0505 0%, #000 100%);
+            z-index: -2;
+        }
+
+        /* O "Sinal" (Logo no céu) */
+        .thundercats-signal {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%) scale(0);
+            width: 300px; height: 300px;
+            background: url('https://upload.wikimedia.org/wikipedia/en/e/e3/Thundercats_logo.svg') no-repeat center;
+            background-size: contain;
+            opacity: 0;
+            z-index: -1;
+            transition: all 0.5s ease-out;
+            filter: drop-shadow(0 0 20px red);
+        }
+
+        /* Container da Espada */
+        .sword-container {
+            position: relative;
+            height: 45vh; /* Altura relativa à tela do celular */
+            max-height: 400px;
+            width: 100px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            transition: transform 0.2s;
+            margin-bottom: 30px;
+        }
+
+        /* A Lâmina */
+        .blade {
+            width: 30px;
+            height: 60px; /* Começa pequena (adaga) */
+            background: linear-gradient(90deg, #ccc 0%, #fff 50%, #999 100%);
+            border-top-left-radius: 5px;
+            border-top-right-radius: 5px;
+            position: relative;
+            transition: height 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55), box-shadow 0.3s;
+            z-index: 1;
+        }
+
+        /* O Olho de Thundera */
+        .guard {
+            width: 80px;
+            height: 80px;
+            background: #b58d00; /* Dourado */
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 3px solid #8a6a00;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        .guard::before { /* Hastes da guarda */
+            content: '';
+            position: absolute;
+            width: 120px;
+            height: 20px;
+            background: #b58d00;
+            border-radius: 10px;
+            z-index: -1;
+        }
+
+        .eye {
+            width: 40px;
+            height: 40px;
+            background: #330000;
+            border-radius: 50%;
+            position: relative;
+            overflow: hidden;
+            transition: background 0.3s;
+        }
+
+        .pupil {
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 4px;
+            height: 25px;
+            background: black;
+            border-radius: 50%;
+            opacity: 0.5;
+            transition: all 0.3s;
+        }
+
+        /* O Cabo */
+        .hilt {
+            width: 20px;
+            height: 60px;
+            background: #4a3b2a;
+            border-radius: 0 0 5px 5px;
+            z-index: 1;
+        }
+
+        /* Texto de Comando */
+        .command-text {
+            font-size: 1.5rem;
+            text-align: center;
+            min-height: 40px;
+            color: #ff9900;
+            text-shadow: 0 0 10px red;
+            margin-bottom: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+            padding: 0 20px;
+        }
+
+        /* Botão de Microfone */
+        .mic-btn {
+            width: 80px;
+            height: 80px;
+            background: #333;
+            border-radius: 50%;
+            border: 2px solid #555;
+            color: white;
+            font-size: 30px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 0 15px rgba(255,255,255,0.1);
+            transition: all 0.1s;
+            position: relative;
+            overflow: hidden;
+            user-select: none;
+            touch-action: manipulation;
+        }
+
+        .mic-btn:active {
+            transform: scale(0.90);
+            background: #222;
+            border-color: #ff0000;
+        }
+
+        .mic-btn.listening {
+            border-color: red;
+            box-shadow: 0 0 20px red;
+            animation: pulse 0.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { box-shadow: 0 0 0 0 rgba(255, 0, 0, 0.7); }
+            100% { box-shadow: 0 0 0 20px rgba(255, 0, 0, 0); }
+        }
+
+        /* --- ESTÁGIOS DA ANIMAÇÃO --- */
+
+        /* Estágio 1: Primeiro Thunder */
+        .stage-1 .blade { height: 100px; box-shadow: 0 0 10px white; }
+        .stage-1 .eye { background: #800000; }
+        .stage-1 .guard { transform: scale(1.1); }
+
+        /* Estágio 2: Segundo Thunder */
+        .stage-2 .blade { height: 180px; box-shadow: 0 0 20px #ff6666; }
+        .stage-2 .eye { background: #cc0000; }
+        .stage-2 .pupil { width: 6px; opacity: 1; }
+        .stage-2 .guard { transform: scale(1.2); box-shadow: 0 0 20px #ff3300; }
+
+        /* Estágio 3: Thundercats (Grito) */
+        .stage-3 .blade { height: 280px; box-shadow: 0 0 40px red; background: white; }
+        .stage-3 .eye { background: #ff0000; box-shadow: 0 0 15px yellow; }
+        .stage-3 .pupil { background: black; transform: translate(-50%, -50%) scale(1.2); }
+        .stage-3 .guard { transform: scale(1.3); filter: drop-shadow(0 0 30px red); }
+        
+        /* Estágio 4: HOOO! (Disparo) */
+        .stage-4 .thundercats-signal {
+            transform: translate(-50%, -50%) scale(1);
+            opacity: 1;
+        }
+        .stage-4 .blade {
+            height: 120vh; /* Garante que sai da tela no mobile */
+            width: 50px;
+            background: white;
+            box-shadow: 0 0 80px red;
+            border-radius: 0;
+        }
+        .stage-4 body {
+            background: #220000;
+        }
+
+        /* Modal de Envio */
+        .modal {
+            position: fixed;
+            bottom: -100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(255, 255, 255, 0.95);
+            color: black;
+            padding: 25px;
+            border-radius: 15px 15px 0 0;
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+            transition: bottom 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            z-index: 100;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.5);
+        }
+        .modal.show { bottom: 0; }
+        .modal h3 { color: #cc0000; margin-bottom: 10px; font-size: 1.5rem; }
+        .modal p { font-family: 'Roboto', sans-serif; line-height: 1.4; margin-bottom: 15px; }
+        
+        .whatsapp-btn {
+            background: #25D366;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 50px;
+            font-weight: bold;
+            font-size: 1.1rem;
+            margin-top: 10px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            box-shadow: 0 4px 10px rgba(37, 211, 102, 0.4);
+            transition: transform 0.2s;
+        }
+        .whatsapp-btn:active { transform: scale(0.95); }
+
+    </style>
+</head>
+<body>
+
+    <div class="cosmos"></div>
+    <div class="thundercats-signal"></div>
+
+    <div class="command-text" id="feedbackText">...</div>
+
+    <div class="sword-container" id="sword">
+        <div class="blade"></div>
+        <div class="guard">
+            <div class="eye">
+                <div class="pupil"></div>
+            </div>
+        </div>
+        <div class="hilt"></div>
+    </div>
+
+    <p style="color: #aaa; font-size: 0.9rem; margin-bottom: 15px; font-family: sans-serif;">Toque no botão e diga o comando!</p>
+    
+    <button class="mic-btn" id="actionBtn" onclick="advanceRitual()" aria-label="Invocar">
+        🎤
+    </button>
+
+    <div class="modal" id="successModal">
+        <h3>THUNDERCATS, HOOO!</h3>
+        <p><strong>A localização foi revelada!</strong></p>
+        <p>Local: Grupo Dedica (São Tomé)<br>Sábado (13/12) e Domingo (21/12)</p>
+        <a href="#" class="whatsapp-btn" id="waLink" target="_blank">Confirmar Presença</a>
+    </div>
+
+    <script>
+        let stage = 0;
+        const sword = document.getElementById('sword');
+        const text = document.getElementById('feedbackText');
+        const btn = document.getElementById('actionBtn');
+        const modal = document.getElementById('successModal');
+        const waLink = document.getElementById('waLink');
+
+        // Textos da invocação
+        const chants = [
+            "",
+            "THUNDER...",
+            "THUNDER...",
+            "THUNDERCATS...",
+            "HOOOOOOO!!!"
+        ];
+
+        function advanceRitual() {
+            // Vibração para feedback tátil (funciona em Android)
+            if (navigator.vibrate) navigator.vibrate(50);
+
+            stage++;
+
+            if (stage > 4) {
+                // Se clicar depois de pronto, não faz nada ou reseta
+                return;
+            }
+
+            // Animação visual do botão
+            animateButton();
+
+            // Atualizar classes CSS baseadas no estágio da espada
+            sword.className = 'sword-container stage-' + stage;
+            
+            // Atualizar texto na tela
+            text.innerText = chants[stage];
+            text.style.opacity = 1;
+
+            // Se for o último estágio (HOOO!)
+            if (stage === 4) {
+                completeRitual();
+            }
+        }
+
+        function animateButton() {
+            btn.classList.add('listening');
+            setTimeout(() => btn.classList.remove('listening'), 300);
+        }
+
+        function completeRitual() {
+            // Vibração longa final
+            if (navigator.vibrate) navigator.vibrate([200, 100, 200, 100, 1000]);
+
+            // Esconde o botão para focar na mensagem
+            setTimeout(() => {
+                btn.style.opacity = '0';
+                btn.style.pointerEvents = 'none';
+            }, 500);
+
+            // Abre o modal após a animação da espada subir
+            setTimeout(() => {
+                showSuccessModal();
+            }, 1500);
+        }
+
+        function showSuccessModal() {
+            const message = "🦁 *THUNDERCATS, HOOO!* \n\nAqui é Mwambtusa! A Espada Justiceira me mostrou o caminho.\n\n📍 *Local:* Grupo Dedica (São Tomé)\n📅 *Datas:* 13, 17 e 21 de Dezembro\n\nEu vou para a batalha! ⚔️";
+            const encodedMsg = encodeURIComponent(message);
+            
+            // Link universal do WhatsApp
+            waLink.href = `https://wa.me/?text=${encodedMsg}`;
+            
+            modal.classList.add('show');
+        }
+    </script>
+
+
+
+
+
+
+</body>
+</html>
+
